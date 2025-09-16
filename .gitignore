@@ -1,0 +1,6 @@
+lib/*
+settings.toml
+sd/*
+.Trash*
+.metadata*
+.fseventsd

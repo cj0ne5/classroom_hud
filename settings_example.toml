@@ -1,0 +1,6 @@
+CIRCUITPY_WIFI_SSID = "xxxx"
+CIRCUITPY_WIFI_PASSWORD = "xxxx"
+HOME_WIFI_SSID = "xxxxx"
+HOME_WIFI_PASSWORD = "xxxx"
+TIMEZONE = "America/New_York"
+OPENWEATHER_API_KEY = "your_api_key"  # Only if using weather
