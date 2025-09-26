@@ -30,6 +30,16 @@ COLORS = {
     "white": (255, 255, 255),
 }
 
+bell_times =        ["8:00", "9:24", "9:29", "9:59", "10:04", "11:27", "11:32"
+                     , "12:55", "13:35", "13:40", "15:00"]
+class_start_times = ["8:00",         "9:29",         "10:04",          "11:32"
+                                       , "13:40"]
+
+#Add this part for BTSN
+bell_times+=["18:00", "18:15", "18:20", "18:30", "18:35", "18:45", "18:50"
+             ,"19:00", "19:05", "19:15", "19:20", "19:30", "19:35", "19:45"
+             ,"19:50", "20:00"]
+
 
 def connect_wifi():
     """Connect to WiFi using settings.toml credentials"""
@@ -80,12 +90,8 @@ def get_current_datetime():
     time_str = f"{hour}:{now.tm_min:02d} {am_pm}"
     return date_str, time_str
 
-
-import time
-
-
 def time_remaining():
-    bell_times = ["9:24", "9:59", "11:27", "12:55", "13:35", "15:00"]
+    
     now = time.localtime()
     if now.tm_hour == 0:
         sync_ntp_time()
@@ -116,7 +122,7 @@ def time_remaining():
 
     # If class just ended or is about to end
     if time_diff_seconds <= 0:
-        return "Class just ended!"
+        return "Bell NOW"
 
     # Convert to minutes and seconds
     minutes = time_diff_seconds // 60
@@ -132,7 +138,6 @@ def time_remaining():
 
 
 def is_first_5_mins():
-    class_start_times = ["8:00", "9:29", "10:04", "11:32", "13:40"]
     now = time.localtime()
     if now.tm_hour == 0:
         sync_ntp_time()
@@ -165,43 +170,6 @@ def is_first_5_mins():
         return time_diff_seconds
     else:
         return -1
-
-
-def get_weather():
-    """Fetch weather from OpenWeatherMap API"""
-    try:
-        api_key = os.getenv("OPENWEATHER_API_KEY")
-        if not api_key:
-            return "No API key"
-
-        pool = socketpool.SocketPool(wifi.radio)
-        with pool.socket() as s:
-            s.connect(("api.openweathermap.org", 80))
-            request = (
-                "GET /data/2.5/weather?q=New%20York&units=imperial"
-                f"&appid={api_key} HTTP/1.1\r\n"
-                "Host: api.openweathermap.org\r\n"
-                "Connection: close\r\n\r\n"
-            )
-            s.send(request.encode())
-
-            response = bytearray(1024)
-            s.recv_into(response)
-            weather_data = response.decode()
-
-            # Simple parsing - consider json module if available
-            temp_pos = weather_data.find('"temp":')
-            if temp_pos != -1:
-                temp = round(
-                    float(weather_data[temp_pos + 7 : weather_data.find(",", temp_pos)])
-                )
-                desc_pos = weather_data.find('"description":"') + 15
-                desc = weather_data[desc_pos : weather_data.find('"', desc_pos)]
-                return f"{temp}°F, {desc.title()}"
-    except Exception as e:
-        print("Weather error:", e)
-    return "Weather offline"
-
 
 def setup_display():
     """Initialize display elements"""
@@ -250,7 +218,6 @@ def main():
     setup_display()
 
     # Main loop
-
     while True:
         first_5_mins = is_first_5_mins()
         if first_5_mins != -1:
